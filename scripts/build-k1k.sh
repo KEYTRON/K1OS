@@ -85,8 +85,21 @@ build_kernel() {
     cp "${SRC_DIR}/kernel/target/x86_64-unknown-none/release/k1k" "${OUT_DIR}/k1k.elf"
 }
 
+# A stale `build/k1k` must never be mixed with a freshly selected K1K source:
+# the ISO, disk manifest and provenance must describe the same kernel revision.
+ensure_kernel() {
+    local previous=""
+    [ -f "${OUT_DIR}/K1K_COMMIT" ] && previous="$(cat "${OUT_DIR}/K1K_COMMIT")"
+    sync_source
+    if [ ! -f "${OUT_DIR}/k1k.elf" ] || [ "${previous}" != "$(cat "${OUT_DIR}/K1K_COMMIT")" ]; then
+        log "K1K source changed (or no kernel artifact); rebuilding kernel"
+        k1k_make kernel
+        cp "${SRC_DIR}/kernel/target/x86_64-unknown-none/release/k1k" "${OUT_DIR}/k1k.elf"
+    fi
+}
+
 build_iso() {
-    [ -f "${OUT_DIR}/k1k.elf" ] || build_kernel
+    ensure_kernel
     log "Building Limine ISO"
     k1k_make limine
     cat > "${OUT_DIR}/limine.conf" <<EOF
@@ -111,14 +124,22 @@ EOF
 }
 
 build_disk() {
-    [ -f "${OUT_DIR}/k1k.elf" ] || build_kernel
+    ensure_kernel
     log "Building FAT16 service disk"
     k1k_make disk
     cp "${SRC_DIR}/build/disk.img" "${OUT_DIR}/k1os-k1k-disk.img"
-    printf 'K1OS on K1K %s (%s) - services under /SVC are started by fs at boot\n' \
-        "$(cat "${OUT_DIR}/K1K_VERSION")" "$(cat "${OUT_DIR}/K1K_COMMIT")" > "${OUT_DIR}/README.TXT"
+    local warp_src="$(find_warp)"
+    (cd "${warp_src}" && git rev-parse --short HEAD 2>/dev/null || echo unknown) > "${OUT_DIR}/WARP_COMMIT"
+    if [ -x "${SRC_DIR}/build/warp/build/warp" ]; then
+        "${SRC_DIR}/build/warp/build/warp" --version > "${OUT_DIR}/WARP_VERSION"
+    else
+        echo unknown > "${OUT_DIR}/WARP_VERSION"
+    fi
+    printf 'K1OS on K1K %s (%s)\nWARP %s (%s), target k1k-x86_64\nServices under /SVC are staged by WARP and started by fs at boot\n' \
+        "$(cat "${OUT_DIR}/K1K_VERSION")" "$(cat "${OUT_DIR}/K1K_COMMIT")" \
+        "$(cat "${OUT_DIR}/WARP_VERSION")" "$(cat "${OUT_DIR}/WARP_COMMIT")" > "${OUT_DIR}/README.TXT"
     mcopy -o -i "${OUT_DIR}/k1os-k1k-disk.img" "${OUT_DIR}/README.TXT" ::/README.TXT
-    log "Disk: ${OUT_DIR}/k1os-k1k-disk.img"
+    log "Disk: ${OUT_DIR}/k1os-k1k-disk.img (WARP $(cat "${OUT_DIR}/WARP_VERSION") @ $(cat "${OUT_DIR}/WARP_COMMIT"))"
 }
 
 # Boot the K1OS ISO's autotest entry headless; K1K exits QEMU with 33 on success.

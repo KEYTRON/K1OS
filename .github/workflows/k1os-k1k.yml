@@ -48,6 +48,8 @@ jobs:
             build/k1k/k1os-k1k.iso
             build/k1k/k1os-k1k-disk.img
             build/k1k/serial.log
+            build/k1k/WARP_VERSION
+            build/k1k/WARP_COMMIT
 
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -60,8 +62,11 @@ jobs:
           cp build/k1k/k1os-k1k-disk.img "dist/k1os-${tag}-k1k-disk-fat16.img"
           cp build/k1k/k1k.elf "dist/k1os-${tag}-k1k-kernel.elf"
           cp build/k1k/serial.log "dist/k1os-${tag}-boot-test.log"
+          cp build/k1k/WARP_VERSION "dist/k1os-${tag}-WARP_VERSION"
+          cp build/k1k/WARP_COMMIT "dist/k1os-${tag}-WARP_COMMIT"
           (cd dist && sha256sum * > "k1os-${tag}-SHA256SUMS")
           notes="K1OS ${tag} on the K1K kernel (K1K $(cat build/k1k/K1K_VERSION)).
+          /SVC was staged by WARP $(cat build/k1k/WARP_VERSION) at $(cat build/k1k/WARP_COMMIT) for k1k-x86_64.
 
           Boot the ISO (BIOS or UEFI) with the FAT16 image attached as an NVMe drive:
 
