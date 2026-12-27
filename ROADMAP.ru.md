@@ -30,7 +30,8 @@
 - [x] Нативный WARP store и атомарная активация/откат пакетов на K1FS (`/warp/{store,staging,active,prev}` на `nvme1`, двухтомный `/k1fs` VFS в `libc`, проверяется в `make test` + `mkfs-k1fs verify`)
 - [x] Офлайн-проверка целостности `/SVC` при загрузке (`warp-init` шаг 1: подписанный Ed25519 `SVC.IDX` + BearSSL SHA-256 всех `/SVC/*.ELF`, проверяется в `make test`)
 - [x] Базовый POSIX-слой `libc` (`open`/`read`/`write`/`lseek`/`close`/`stat`/`fstat`, `getenv`/`setenv`, `clock_gettime`/`gettimeofday`) + HTTP/1.1 `chunked` и проверка X.509 CA (BearSSL + RTC) в `libc/curl` (проверяется в `make test`)
-- [ ] Нативный запуск WARP внутри K1K (`warp install` поверх K1FS; базовый POSIX `libc`, BearSSL X.509, HTTP/1.1 `libc/curl`, `warpcheck`, `warp-init` шаг 1 и K1FS WARP store уже работают)
+- [x] Вытеснение ring-3 задач в произвольной точке (`ret_from_user`) в K1K, доказано автотестом CPU-hog без syscall в `make test`
+- [x] Нативный клиент WARP внутри K1K (`user/c/warp` в `/SVC/WARP.ELF`: загрузка подписанных `.warp`, проверка Ed25519 + SHA-256, распаковка RFC 1951/1952 gzip/ustar, атомарная установка/обновление/откат поверх K1FS)
 - [x] Документация интеграции ядра (`docs/MIGRATION.md`, `docs/MIGRATION.ru.md`) под K1K
 
 ## Другие архитектуры

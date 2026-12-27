@@ -206,12 +206,13 @@ run_test() {
     grep -q "rtc\] " "${OUT_DIR}/serial.log" || die "CMOS RTC was not latched at boot"
     grep -q "chello: rtc/rng: ok" "${OUT_DIR}/serial.log" || die "libc time() + kernel entropy check failed"
     grep -q "chello: posix/env/clock: ok" "${OUT_DIR}/serial.log" || die "libc POSIX fd/env/clock check failed"
+    grep -qE "sched\] ring-3 preemption \(ret_from_user\): ok \([1-9][0-9]* preempts\)" "${OUT_DIR}/serial.log" || die "ring-3 arbitrary preemption (ret_from_user) check failed"
     grep -q "k1srv\] k1srv: listening on tcp :8080" "${OUT_DIR}/serial.log" || die "k1srv did not listen on tcp :8080"
     grep -q "k1srv\] k1srv: listening on udp :8081" "${OUT_DIR}/serial.log" || die "k1srv did not listen on udp :8081"
     [ -f "${OUT_DIR}/k1srv-probe.ok" ] || die "host probe could not fetch HTTP /status,/k1fs and UDP PING from k1srv inside K1OS"
     "${SRC_DIR}/build/mkfs-k1fs" verify "${OUT_DIR}/k1os-k1k-k1fs-test.img" || die "K1FS persistence verification failed"
     rm -f "${OUT_DIR}/k1os-k1k-disk-test.img" "${OUT_DIR}/k1os-k1k-k1fs-test.img" "${OUT_DIR}/k1srv-probe.ok"
-    log "Boot test passed (NVMe FAT16 + K1FS WARP store + warp-init + net v3 MSI-X/UDP + POSIX libc + CMOS RTC/RDRAND + k1srv :8080/:8081)"
+    log "Boot test passed (NVMe FAT16 + K1FS WARP store + warp-init + ret_from_user + net v3 MSI-X/UDP + POSIX libc + CMOS RTC/RDRAND + k1srv :8080/:8081)"
 }
 
 mkdir -p "${OUT_DIR}"

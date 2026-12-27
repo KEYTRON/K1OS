@@ -30,7 +30,8 @@ Stages go in order: `[x]` is done, `[ ]` is planned. The current stage is the fi
 - [x] Native K1FS WARP store & atomic package activation/rollback (`/warp/{store,staging,active,prev}` on `nvme1`, dual-volume `/k1fs` VFS in `libc`, verified in `make test` + `mkfs-k1fs verify`)
 - [x] Offline `/SVC` integrity verification at boot (`warp-init` step 1: signed `SVC.IDX` Ed25519 + BearSSL SHA-256 of every `/SVC/*.ELF`, verified in `make test`)
 - [x] POSIX `libc` foundation (`open`/`read`/`write`/`lseek`/`close`/`stat`/`fstat`, `getenv`/`setenv`, `clock_gettime`/`gettimeofday`) + HTTP/1.1 `chunked` & BearSSL X.509 CA validation in `libc/curl` (verified in `make test`)
-- [ ] WARP running natively on K1K itself (`warp install` on target over K1FS; libc/POSIX layer, BearSSL X.509, HTTP/1.1 curl subset, `warpcheck`, `warp-init` offline check and K1FS WARP store are ready)
+- [x] Arbitrary ring-3 preemption (`ret_from_user`) in K1K, proven by a zero-syscall CPU-hog autotest in `make test`
+- [x] Native WARP client running on K1K itself (`user/c/warp` in `/SVC/WARP.ELF`: signed `.warp` download, Ed25519 + SHA-256 verification, RFC 1951/1952 gzip/ustar extraction, atomic install/upgrade/rollback on K1FS)
 - [x] Kernel integration docs (`docs/MIGRATION.md`, `docs/MIGRATION.ru.md`) updated for K1K
 
 ## Other architectures
