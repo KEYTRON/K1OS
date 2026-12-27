@@ -192,7 +192,7 @@ run_test() {
     grep -q "started 'hello' from /SVC/HELLO.ELF" "${OUT_DIR}/serial.log" || die "fs did not start services from /SVC"
     grep -q "fs\] blk flush: ok" "${OUT_DIR}/serial.log" || die "NVMe FLUSH barrier probe failed"
     grep -q "net\] dhcp: leased 10.0.2.15" "${OUT_DIR}/serial.log" || die "virtio-net DHCP lease failed"
-    grep -q "net\] ping 10.0.2.2: reply" "${OUT_DIR}/serial.log" || die "virtio-net gateway ping failed"
+    grep -qE "net\] ping 10\.0\.2\.2: reply, [0-9]+ bytes, [0-9]+ us" "${OUT_DIR}/serial.log" || die "virtio-net gateway ping RTT failed"
     grep -q "net\] virtio-net MSI-X bound" "${OUT_DIR}/serial.log" || die "virtio-net MSI-X interrupt binding failed"
     grep -q "net\] route/reassembly self-test: ok" "${OUT_DIR}/serial.log" || die "IPv4 routing/reassembly self-test failed"
     grep -q "k1fs\] mounted K1FS" "${OUT_DIR}/serial.log" || die "k1fs service did not mount K1FS volume"
@@ -202,6 +202,8 @@ run_test() {
     grep -q "warp-init: signed /SVC/SVC.IDX: ok" "${OUT_DIR}/serial.log" || die "warp-init Ed25519 index signature check failed"
     grep -q "warp-init: tampered index: refused" "${OUT_DIR}/serial.log" || die "warp-init tampered index self-check failed"
     grep -qE "warp-init: verified [0-9]+/[0-9]+ services \(0 mismatches\)" "${OUT_DIR}/serial.log" || die "warp-init /SVC hash verification failed"
+    grep -q "warp-init: trial-boot rollback guard: ok" "${OUT_DIR}/serial.log" || die "warp-init trial-boot rollback guard failed"
+    grep -q "warp-init: online check skipped (offline)" "${OUT_DIR}/serial.log" || die "warp-init offline fallback check failed"
     grep -q "chello: done" "${OUT_DIR}/serial.log" || die "libc chello check failed"
     grep -q "rtc\] " "${OUT_DIR}/serial.log" || die "CMOS RTC was not latched at boot"
     grep -q "chello: rtc/rng: ok" "${OUT_DIR}/serial.log" || die "libc time() + kernel entropy check failed"
@@ -212,7 +214,7 @@ run_test() {
     [ -f "${OUT_DIR}/k1srv-probe.ok" ] || die "host probe could not fetch HTTP /status,/k1fs and UDP PING from k1srv inside K1OS"
     "${SRC_DIR}/build/mkfs-k1fs" verify "${OUT_DIR}/k1os-k1k-k1fs-test.img" || die "K1FS persistence verification failed"
     rm -f "${OUT_DIR}/k1os-k1k-disk-test.img" "${OUT_DIR}/k1os-k1k-k1fs-test.img" "${OUT_DIR}/k1srv-probe.ok"
-    log "Boot test passed (NVMe FAT16 + K1FS WARP store + warp-init + ret_from_user + net v3 MSI-X/UDP + POSIX libc + CMOS RTC/RDRAND + k1srv :8080/:8081)"
+    log "Boot test passed (NVMe FAT16 + K1FS WARP store + warp-init step 1/2 + sh v3 + ret_from_user + net v3 MSI-X/UDP/RTT + POSIX libc + CMOS RTC/RDRAND + k1srv :8080/:8081)"
 }
 
 mkdir -p "${OUT_DIR}"

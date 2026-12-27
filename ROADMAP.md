@@ -25,10 +25,10 @@ Stages go in order: `[x]` is done, `[ ]` is planned. The current stage is the fi
 - [x] Networking on K1K (`virtio-net-pci` wired in `scripts/build-k1k.sh`, `Makefile`, and releases; DHCP + gateway ping verified in `make test`)
 - [x] Native crash-safe K1FS volume on K1K (`make k1fs-disk` → `k1os-k1k-k1fs.img` on NVMe 1, ring-3 `k1fs` service, UTF-8/`LIST2`/cross-dir rename/`rmdir` + persistence verified in `make test`)
 - [x] CMOS RTC wall clock + RDRAND/GETRANDOM entropy on K1K (kernel latches the RTC at boot, syscalls 30/31, libc `time()`; `chello: rtc/rng: ok` verified in `make test` under both KVM and TCG)
-- [x] Server shell v2 on K1K (dual-volume VFS: `/` FAT16 + `/k1fs` K1FS, `date` and file ops)
+- [x] Server shell v3 on K1K (dual-volume VFS `/` + `/k1fs`, `SYS_TASK_LIST` `ps`/`free`, `warp` status, `resolve` via `?net`, `head`, `wc`, `date` and file ops)
 - [x] Network stack `net` v3: multi-socket TCP `LISTEN`/`ACCEPT`, UDP IPC sockets, IPv4 routing table (LPM), fragment reassembly, virtio-net MSI-X interrupts, and ring-3 server `k1srv` (HTTP `:8080` + UDP `:8081` verified end-to-end in `make test` via `hostfwd`)
 - [x] Native K1FS WARP store & atomic package activation/rollback (`/warp/{store,staging,active,prev}` on `nvme1`, dual-volume `/k1fs` VFS in `libc`, verified in `make test` + `mkfs-k1fs verify`)
-- [x] Offline `/SVC` integrity verification at boot (`warp-init` step 1: signed `SVC.IDX` Ed25519 + BearSSL SHA-256 of every `/SVC/*.ELF`, verified in `make test`)
+- [x] `/SVC` integrity & update guard at boot (`warp-init` step 1 offline Ed25519 + BearSSL SHA-256 of `/SVC/*.ELF`, step 2 online signed index + rollback protection + next-boot staging + trial-boot rollback guard with graceful offline fallback, verified in `make test`)
 - [x] POSIX `libc` foundation (`open`/`read`/`write`/`lseek`/`close`/`stat`/`fstat`, `getenv`/`setenv`, `clock_gettime`/`gettimeofday`) + HTTP/1.1 `chunked` & BearSSL X.509 CA validation in `libc/curl` (verified in `make test`)
 - [x] Arbitrary ring-3 preemption (`ret_from_user`) in K1K, proven by a zero-syscall CPU-hog autotest in `make test`
 - [x] Native WARP client running on K1K itself (`user/c/warp` in `/SVC/WARP.ELF`: signed `.warp` download, Ed25519 + SHA-256 verification, RFC 1951/1952 gzip/ustar extraction, atomic install/upgrade/rollback on K1FS)

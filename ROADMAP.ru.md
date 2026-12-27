@@ -25,10 +25,10 @@
 - [x] Сеть на K1K (`virtio-net-pci` в `scripts/build-k1k.sh`, `Makefile` и релизах; DHCP + ping проверяются в `make test`)
 - [x] Нативный crash-safe том K1FS на K1K (`make k1fs-disk` → `k1os-k1k-k1fs.img` на втором NVMe, ring-3 сервис `k1fs`, проверка UTF-8/`LIST2`/cross-dir rename/`rmdir` и persistence в `make test`)
 - [x] CMOS RTC (часы реального времени) + энтропия RDRAND/GETRANDOM на K1K (ядро фиксирует RTC при загрузке, сисколлы 30/31, libc `time()`; `chello: rtc/rng: ok` проверяется в `make test` и под KVM, и под TCG)
-- [x] Серверный shell v2 на K1K (dual-volume VFS: `/` FAT16 + `/k1fs` K1FS, `date` и файловые операции)
+- [x] Серверный shell v3 на K1K (двухтомный VFS `/` + `/k1fs`, `SYS_TASK_LIST` `ps`/`free`, статус `warp`, `resolve` через `?net`, `head`, `wc`, `date` и файловые операции)
 - [x] Сетевой стек `net` v3: мультисокетный TCP `LISTEN`/`ACCEPT`, UDP-сокеты по IPC, таблица маршрутов IPv4 (LPM), сборка IPv4-фрагментов, прерывания MSI-X в `virtio-net` и ring-3 сервер `k1srv` (HTTP `:8080` + UDP `:8081`, сквозная проверка в `make test` через `hostfwd`)
 - [x] Нативный WARP store и атомарная активация/откат пакетов на K1FS (`/warp/{store,staging,active,prev}` на `nvme1`, двухтомный `/k1fs` VFS в `libc`, проверяется в `make test` + `mkfs-k1fs verify`)
-- [x] Офлайн-проверка целостности `/SVC` при загрузке (`warp-init` шаг 1: подписанный Ed25519 `SVC.IDX` + BearSSL SHA-256 всех `/SVC/*.ELF`, проверяется в `make test`)
+- [x] Проверка целостности `/SVC` и защищённые обновления при загрузке (`warp-init` шаг 1 офлайн Ed25519 + BearSSL SHA-256 всех `/SVC/*.ELF`, шаг 2 онлайн подписанный индекс + защита от отката + стейджинг на следующую загрузку + trial-boot rollback guard с безопасным офлайн-фолбэком, проверяется в `make test`)
 - [x] Базовый POSIX-слой `libc` (`open`/`read`/`write`/`lseek`/`close`/`stat`/`fstat`, `getenv`/`setenv`, `clock_gettime`/`gettimeofday`) + HTTP/1.1 `chunked` и проверка X.509 CA (BearSSL + RTC) в `libc/curl` (проверяется в `make test`)
 - [x] Вытеснение ring-3 задач в произвольной точке (`ret_from_user`) в K1K, доказано автотестом CPU-hog без syscall в `make test`
 - [x] Нативный клиент WARP внутри K1K (`user/c/warp` в `/SVC/WARP.ELF`: загрузка подписанных `.warp`, проверка Ed25519 + SHA-256, распаковка RFC 1951/1952 gzip/ustar, атомарная установка/обновление/откат поверх K1FS)
