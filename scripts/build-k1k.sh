@@ -23,6 +23,7 @@ K1K_REPO_URL="${K1K_REPO_URL:-https://github.com/KEYTRON/K1K.git}"
 K1K_REPO_REF="${K1K_REPO_REF:-main}"
 QEMUFLAGS="${QEMUFLAGS:--m 512M -smp 4}"
 K1SRV_PORT="${K1SRV_PORT:-18080}"
+K1SRV_UDP_PORT="${K1SRV_UDP_PORT:-18081}"
 
 GREEN='\033[0;32m'; YELLOW='\033[1;33m'; RED='\033[0;31m'; NC='\033[0m'
 log()  { echo -e "${GREEN}[k1k]${NC} $1"; }
@@ -172,7 +173,7 @@ run_test() {
     local kvm="-cpu qemu64,+invtsc,+rdtscp,+rdrand"
     [ -w /dev/kvm ] && kvm="-enable-kvm -cpu host"
     rm -f "${OUT_DIR}/serial.log"
-    "${SRC_DIR}/tools/k1srv-probe.sh" start "${OUT_DIR}" "${K1SRV_PORT}"
+    "${SRC_DIR}/tools/k1srv-probe.sh" start "${OUT_DIR}" "${K1SRV_PORT}" "${K1SRV_UDP_PORT}"
     set +e
     timeout 120 qemu-system-x86_64 -M q35 ${kvm} -cdrom "${OUT_DIR}/k1os-k1k-test.iso" -boot d \
         -display none -serial "file:${OUT_DIR}/serial.log" -no-reboot \
@@ -181,7 +182,7 @@ run_test() {
         -device nvme,drive=nvme0,serial=K1OS-NVME-0001 \
         -drive "file=${OUT_DIR}/k1os-k1k-k1fs-test.img,if=none,format=raw,id=nvme1" \
         -device nvme,drive=nvme1,serial=K1OS-K1FS-0001 \
-        -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${K1SRV_PORT}-:8080" \
+        -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${K1SRV_PORT}-:8080,hostfwd=udp:127.0.0.1:${K1SRV_UDP_PORT}-:8081" \
         -device virtio-net-pci,netdev=net0,disable-legacy=on ${QEMUFLAGS}
     local status=$?
     "${SRC_DIR}/tools/k1srv-probe.sh" stop "${OUT_DIR}"
@@ -192,6 +193,8 @@ run_test() {
     grep -q "fs\] blk flush: ok" "${OUT_DIR}/serial.log" || die "NVMe FLUSH barrier probe failed"
     grep -q "net\] dhcp: leased 10.0.2.15" "${OUT_DIR}/serial.log" || die "virtio-net DHCP lease failed"
     grep -q "net\] ping 10.0.2.2: reply" "${OUT_DIR}/serial.log" || die "virtio-net gateway ping failed"
+    grep -q "net\] virtio-net MSI-X bound" "${OUT_DIR}/serial.log" || die "virtio-net MSI-X interrupt binding failed"
+    grep -q "net\] route/reassembly self-test: ok" "${OUT_DIR}/serial.log" || die "IPv4 routing/reassembly self-test failed"
     grep -q "k1fs\] mounted K1FS" "${OUT_DIR}/serial.log" || die "k1fs service did not mount K1FS volume"
     grep -q "k1fscheck: utf8/list2: ok" "${OUT_DIR}/serial.log" || die "k1fscheck UTF-8/LIST2 check failed"
     grep -q "k1fscheck: cross-dir activate/rmdir: ok" "${OUT_DIR}/serial.log" || die "k1fscheck cross-dir rename/rmdir check failed"
@@ -202,11 +205,13 @@ run_test() {
     grep -q "chello: done" "${OUT_DIR}/serial.log" || die "libc chello check failed"
     grep -q "rtc\] " "${OUT_DIR}/serial.log" || die "CMOS RTC was not latched at boot"
     grep -q "chello: rtc/rng: ok" "${OUT_DIR}/serial.log" || die "libc time() + kernel entropy check failed"
+    grep -q "chello: posix/env/clock: ok" "${OUT_DIR}/serial.log" || die "libc POSIX fd/env/clock check failed"
     grep -q "k1srv\] k1srv: listening on tcp :8080" "${OUT_DIR}/serial.log" || die "k1srv did not listen on tcp :8080"
-    [ -f "${OUT_DIR}/k1srv-probe.ok" ] || die "host probe could not fetch /status and /k1fs from k1srv inside K1OS"
+    grep -q "k1srv\] k1srv: listening on udp :8081" "${OUT_DIR}/serial.log" || die "k1srv did not listen on udp :8081"
+    [ -f "${OUT_DIR}/k1srv-probe.ok" ] || die "host probe could not fetch HTTP /status,/k1fs and UDP PING from k1srv inside K1OS"
     "${SRC_DIR}/build/mkfs-k1fs" verify "${OUT_DIR}/k1os-k1k-k1fs-test.img" || die "K1FS persistence verification failed"
     rm -f "${OUT_DIR}/k1os-k1k-disk-test.img" "${OUT_DIR}/k1os-k1k-k1fs-test.img" "${OUT_DIR}/k1srv-probe.ok"
-    log "Boot test passed (NVMe FAT16 + K1FS WARP store + warp-init + virtio-net + libc + CMOS RTC/RDRAND + k1srv HTTP :8080)"
+    log "Boot test passed (NVMe FAT16 + K1FS WARP store + warp-init + net v3 MSI-X/UDP + POSIX libc + CMOS RTC/RDRAND + k1srv :8080/:8081)"
 }
 
 mkdir -p "${OUT_DIR}"

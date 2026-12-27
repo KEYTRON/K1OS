@@ -17,9 +17,10 @@ BUILD_DIR   := $(CURDIR)/build
 SCRIPTS_DIR := $(CURDIR)/scripts
 K1K_OUT     := $(BUILD_DIR)/k1k
 K1SRV_PORT ?= 18080
+K1SRV_UDP_PORT ?= 18081
 K1K_QEMU_DISK = -drive file=$(K1K_OUT)/k1os-k1k-disk.img,if=none,format=raw,id=nvme0 -device nvme,drive=nvme0,serial=K1OS-NVME-0001
 K1K_QEMU_K1FS = -drive file=$(K1K_OUT)/k1os-k1k-k1fs.img,if=none,format=raw,id=nvme1 -device nvme,drive=nvme1,serial=K1OS-K1FS-0001
-K1K_QEMU_NET  = -netdev user,id=net0,hostfwd=tcp:127.0.0.1:$(K1SRV_PORT)-:8080 -device virtio-net-pci,netdev=net0,disable-legacy=on
+K1K_QEMU_NET  = -netdev user,id=net0,hostfwd=tcp:127.0.0.1:$(K1SRV_PORT)-:8080,hostfwd=udp:127.0.0.1:$(K1SRV_UDP_PORT)-:8081 -device virtio-net-pci,netdev=net0,disable-legacy=on
 
 # Default target
 all: help
