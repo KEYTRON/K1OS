@@ -78,8 +78,14 @@ jobs:
             -device nvme,drive=nvme0,serial=K1OS-NVME-0001 \\
             -drive file=k1os-${tag}-k1k-disk-k1fs.img,if=none,format=raw,id=nvme1 \\
             -device nvme,drive=nvme1,serial=K1OS-K1FS-0001 \\
-            -netdev user,id=net0 -device virtio-net-pci,netdev=net0,disable-legacy=on -serial stdio
+            -netdev user,id=net0,hostfwd=tcp:127.0.0.1:18080-:8080 \\
+            -device virtio-net-pci,netdev=net0,disable-legacy=on -serial stdio
           \`\`\`
+
+          The ring-3 HTTP server k1srv listens on :8080 inside K1OS; with the
+          hostfwd rule above it is reachable from the host at
+          http://127.0.0.1:18080/status and http://127.0.0.1:18080/k1fs.
+          The server shell (sh v2) sees both volumes: / (FAT16) and /k1fs (K1FS).
 
           Container image: \`ghcr.io/keytron/k1os:latest\` (Linux-based user space, see README)."
           if gh release view "$tag" >/dev/null 2>&1; then

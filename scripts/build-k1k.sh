@@ -22,6 +22,7 @@ K1K_SOURCE_DIR="${K1K_SOURCE_DIR:-}"
 K1K_REPO_URL="${K1K_REPO_URL:-https://github.com/KEYTRON/K1K.git}"
 K1K_REPO_REF="${K1K_REPO_REF:-main}"
 QEMUFLAGS="${QEMUFLAGS:--m 512M -smp 4}"
+K1SRV_PORT="${K1SRV_PORT:-18080}"
 
 GREEN='\033[0;32m'; YELLOW='\033[1;33m'; RED='\033[0;31m'; NC='\033[0m'
 log()  { echo -e "${GREEN}[k1k]${NC} $1"; }
@@ -154,17 +155,24 @@ build_k1fs_disk() {
 # Boot the K1OS ISO's autotest entry headless; K1K exits QEMU with 33 on success.
 # Uses scratch copies of the FAT16 and K1FS disks so the release media stay
 # clean while the test still verifies real NVMe persistence after QEMU exits.
+# The host-side k1srv probe fetches http://127.0.0.1:${K1SRV_PORT}/status and
+# /k1fs from the ring-3 HTTP server inside K1OS through the hostfwd rule.
 run_test() {
     [ -f "${OUT_DIR}/k1os-k1k.iso" ] || build_iso
     [ -f "${OUT_DIR}/k1os-k1k-disk.img" ] || build_disk
     [ -f "${OUT_DIR}/k1os-k1k-k1fs.img" ] || build_k1fs_disk
-    log "Boot test in QEMU (4 CPUs, NVMe FAT16 + K1FS, virtio-net)"
+    [ -f "${SRC_DIR}/tools/k1srv-probe.sh" ] || sync_source
+    log "Boot test in QEMU (4 CPUs, NVMe FAT16 + K1FS, virtio-net, k1srv on :${K1SRV_PORT})"
     cp "${OUT_DIR}/k1os-k1k-disk.img" "${OUT_DIR}/k1os-k1k-disk-test.img"
     cp "${OUT_DIR}/k1os-k1k-k1fs.img" "${OUT_DIR}/k1os-k1k-k1fs-test.img"
     sed 's/^timeout: 3/timeout: 0\ndefault_entry: 2/' "${OUT_DIR}/limine.conf" > "${OUT_DIR}/limine-test.conf"
     (cd "${SRC_DIR}" && sh tools/mkiso.sh "${OUT_DIR}/k1k.elf" "${OUT_DIR}/limine-test.conf" "${OUT_DIR}/k1os-k1k-test.iso")
-    local kvm=""
+    # KVM passes the host CPU through (RDRAND/INVTSC/RDTSCP included when the
+    # hardware has them); TCG needs the flags spelled out for RTC + RDRAND.
+    local kvm="-cpu qemu64,+invtsc,+rdtscp,+rdrand"
     [ -w /dev/kvm ] && kvm="-enable-kvm -cpu host"
+    rm -f "${OUT_DIR}/serial.log"
+    "${SRC_DIR}/tools/k1srv-probe.sh" start "${OUT_DIR}" "${K1SRV_PORT}"
     set +e
     timeout 120 qemu-system-x86_64 -M q35 ${kvm} -cdrom "${OUT_DIR}/k1os-k1k-test.iso" -boot d \
         -display none -serial "file:${OUT_DIR}/serial.log" -no-reboot \
@@ -173,8 +181,10 @@ run_test() {
         -device nvme,drive=nvme0,serial=K1OS-NVME-0001 \
         -drive "file=${OUT_DIR}/k1os-k1k-k1fs-test.img,if=none,format=raw,id=nvme1" \
         -device nvme,drive=nvme1,serial=K1OS-K1FS-0001 \
-        -netdev user,id=net0 -device virtio-net-pci,netdev=net0,disable-legacy=on ${QEMUFLAGS}
+        -netdev "user,id=net0,hostfwd=tcp:127.0.0.1:${K1SRV_PORT}-:8080" \
+        -device virtio-net-pci,netdev=net0,disable-legacy=on ${QEMUFLAGS}
     local status=$?
+    "${SRC_DIR}/tools/k1srv-probe.sh" stop "${OUT_DIR}"
     set -e
     tail -n 30 "${OUT_DIR}/serial.log"
     [ "$status" -eq 33 ] || die "boot test failed (qemu exit ${status})"
@@ -186,9 +196,13 @@ run_test() {
     grep -q "k1fscheck: utf8/list2: ok" "${OUT_DIR}/serial.log" || die "k1fscheck UTF-8/LIST2 check failed"
     grep -q "k1fscheck: cross-dir activate/rmdir: ok" "${OUT_DIR}/serial.log" || die "k1fscheck cross-dir rename/rmdir check failed"
     grep -q "chello: done" "${OUT_DIR}/serial.log" || die "libc chello check failed"
+    grep -q "rtc\] " "${OUT_DIR}/serial.log" || die "CMOS RTC was not latched at boot"
+    grep -q "chello: rtc/rng: ok" "${OUT_DIR}/serial.log" || die "libc time() + kernel entropy check failed"
+    grep -q "k1srv\] k1srv: listening on tcp :8080" "${OUT_DIR}/serial.log" || die "k1srv did not listen on tcp :8080"
+    [ -f "${OUT_DIR}/k1srv-probe.ok" ] || die "host probe could not fetch /status and /k1fs from k1srv inside K1OS"
     "${SRC_DIR}/build/mkfs-k1fs" verify "${OUT_DIR}/k1os-k1k-k1fs-test.img" || die "K1FS persistence verification failed"
-    rm -f "${OUT_DIR}/k1os-k1k-disk-test.img" "${OUT_DIR}/k1os-k1k-k1fs-test.img"
-    log "Boot test passed (NVMe FAT16 + K1FS persistence + virtio-net + libc)"
+    rm -f "${OUT_DIR}/k1os-k1k-disk-test.img" "${OUT_DIR}/k1os-k1k-k1fs-test.img" "${OUT_DIR}/k1srv-probe.ok"
+    log "Boot test passed (NVMe FAT16 + K1FS persistence + virtio-net + libc + CMOS RTC/RDRAND + k1srv HTTP :8080)"
 }
 
 mkdir -p "${OUT_DIR}"

@@ -19,8 +19,10 @@ package manager **[WARP](https://github.com/KEYTRON/WARP)**.
 - **Everything else runs in ring 3** as isolated, supervisor-restarted services:
   NVMe storage (`blk`, `blk1`), PS/2 keyboard (`kbd`), virtio-net + TCP/IP/DHCP/DNS
   (`net`), FAT16 boot/compatibility volume (`fs`), native crash-safe K1FS volume
-  (`k1fs`), shell (`sh`), and C programs built against K1K's freestanding libc +
-  BearSSL + curl subset.
+  (`k1fs`), shell (`sh` v2, dual-volume `/` + `/k1fs`), HTTP status server
+  (`k1srv` on :8080), and C programs built against K1K's freestanding libc +
+  BearSSL + curl subset. The kernel also latches the CMOS RTC wall clock and
+  RDRAND/GETRANDOM entropy at boot (syscalls 30/31, libc `time()`).
 
 ## Responsibilities: K1K vs K1OS vs WARP
 
@@ -74,9 +76,11 @@ make disk
 make k1fs-disk
 
 # Headless QEMU boot test (4 CPUs, NVMe FAT16 + K1FS, virtio-net)
+# Verifies RTC/RDRAND, k1srv HTTP :8080 via hostfwd (host fetches /status + /k1fs)
 make test
 
 # Interactive QEMU session (KVM, serial on stdio)
+# k1srv is forwarded to http://127.0.0.1:18080/status and /k1fs (K1SRV_PORT to override)
 make qemu
 ```
 

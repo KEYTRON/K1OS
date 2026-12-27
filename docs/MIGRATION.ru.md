@@ -20,8 +20,11 @@ x86_64, Limine BIOS + UEFI) и собственного пакетного ме�
 - **Всё остальное работает в ring 3** как изолированные сервисы под присмотром
   супервизора: драйверы NVMe (`blk`, `blk1`), клавиатура PS/2 (`kbd`),
   `virtio-net` + TCP/IP/DHCP/DNS (`net`), файловый сервер загрузочного тома
-  FAT16 (`fs`), сервис нативной crash-safe ФС K1FS (`k1fs`), shell (`sh`) и
+  FAT16 (`fs`), сервис нативной crash-safe ФС K1FS (`k1fs`), shell (`sh` v2,
+  два тома `/` + `/k1fs`), HTTP-сервер статуса (`k1srv` на :8080) и
   C-программы поверх freestanding libc + BearSSL + подмножества libcurl.
+  Ядро также фиксирует при загрузке CMOS RTC и энтропию RDRAND/GETRANDOM
+  (сисколлы 30/31, libc `time()`).
 
 ## Зоны ответственности: K1K vs K1OS vs WARP
 
@@ -75,9 +78,11 @@ make disk
 make k1fs-disk
 
 # Headless boot-тест в QEMU (4 CPU, NVMe FAT16 + K1FS, virtio-net)
+# Проверяет RTC/RDRAND, k1srv HTTP :8080 через hostfwd (хост получает /status + /k1fs)
 make test
 
 # Интерактивный запуск в QEMU (KVM, serial в stdio)
+# k1srv проброшен на http://127.0.0.1:18080/status и /k1fs (порт — K1SRV_PORT)
 make qemu
 ```
 

@@ -16,9 +16,10 @@ CUSTOM_DIR  := $(CURDIR)/custom
 BUILD_DIR   := $(CURDIR)/build
 SCRIPTS_DIR := $(CURDIR)/scripts
 K1K_OUT     := $(BUILD_DIR)/k1k
+K1SRV_PORT ?= 18080
 K1K_QEMU_DISK = -drive file=$(K1K_OUT)/k1os-k1k-disk.img,if=none,format=raw,id=nvme0 -device nvme,drive=nvme0,serial=K1OS-NVME-0001
 K1K_QEMU_K1FS = -drive file=$(K1K_OUT)/k1os-k1k-k1fs.img,if=none,format=raw,id=nvme1 -device nvme,drive=nvme1,serial=K1OS-K1FS-0001
-K1K_QEMU_NET  = -netdev user,id=net0 -device virtio-net-pci,netdev=net0,disable-legacy=on
+K1K_QEMU_NET  = -netdev user,id=net0,hostfwd=tcp:127.0.0.1:$(K1SRV_PORT)-:8080 -device virtio-net-pci,netdev=net0,disable-legacy=on
 
 # Default target
 all: help
@@ -40,6 +41,7 @@ help:
 	@echo "  make disk       - Build the FAT16 service disk for the K1K profile"
 	@echo "  make k1fs-disk  - Build the native K1FS data disk for the K1K profile"
 	@echo "  make test       - Boot the K1K ISO headless in QEMU and check the log"
+	@echo "                     (verifies RTC/RDRAND, k1srv HTTP on 127.0.0.1:$(K1SRV_PORT))"
 	@echo "  make rootfs     - Build Linux rootfs (BusyBox + runit + fish)"
 	@echo "  make all-build  - Full build: kernel + rootfs + iso"
 	@echo "  make image      - Build K1OS container image"
@@ -65,7 +67,7 @@ help:
 	@echo ""
 	@echo "Utilities:"
 	@echo "  make clean        - Clean all build artifacts"
-	@echo "  make qemu         - Test in QEMU (RAM mode)"
+	@echo "  make qemu         - Test in QEMU (RAM mode; k1srv HTTP at http://127.0.0.1:$(K1SRV_PORT)/status and /k1fs)"
 	@echo "  make make-persist - Create persist.qcow2 for QEMU"
 	@echo "  make qemu-persist - Test in QEMU with persistent storage"
 	@echo ""

@@ -53,6 +53,14 @@ make test        # boot the ISO headless in QEMU (NVMe FAT16 + K1FS + virtio-net
 make qemu        # interactive QEMU (KVM, 4 CPUs, FAT16 + K1FS + virtio-net, serial on stdio)
 ```
 
+The K1K profile boots a headless server: the CMOS RTC wall clock and RDRAND
+entropy are latched at boot, the server shell (`sh` v2) sees both volumes
+(`/` FAT16 and `/k1fs` K1FS), and the ring-3 HTTP server `k1srv` listens on
+`:8080`. `make qemu` forwards it to the host — try
+`http://127.0.0.1:18080/status` and `http://127.0.0.1:18080/k1fs`
+(override the port with `K1SRV_PORT`). `make test` verifies all of this
+end-to-end, including a host-side HTTP fetch from inside K1OS.
+
 Legacy Linux profile:
 
 ```bash

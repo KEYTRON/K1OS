@@ -24,6 +24,9 @@ Stages go in order: `[x]` is done, `[ ]` is planned. The current stage is the fi
 - [x] A terminal and shell on K1K (the `sh` service, `make test-shell` in K1K)
 - [x] Networking on K1K (`virtio-net-pci` wired in `scripts/build-k1k.sh`, `Makefile`, and releases; DHCP + gateway ping verified in `make test`)
 - [x] Native crash-safe K1FS volume on K1K (`make k1fs-disk` → `k1os-k1k-k1fs.img` on NVMe 1, ring-3 `k1fs` service, UTF-8/`LIST2`/cross-dir rename/`rmdir` + persistence verified in `make test`)
+- [x] CMOS RTC wall clock + RDRAND/GETRANDOM entropy on K1K (kernel latches the RTC at boot, syscalls 30/31, libc `time()`; `chello: rtc/rng: ok` verified in `make test` under both KVM and TCG)
+- [x] Server shell v2 on K1K (dual-volume VFS: `/` FAT16 + `/k1fs` K1FS, `date` and file ops)
+- [x] Multi-socket TCP `LISTEN`/`ACCEPT` + ring-3 HTTP server `k1srv` on :8080 (verified end-to-end in `make test` via `hostfwd=tcp:127.0.0.1:18080-:8080`: the host fetches `/status` and `/k1fs` from inside K1OS)
 - [ ] A C library and libcurl on K1K, then WARP running on K1K itself (see the K1K roadmap; libc, BearSSL, curl subset and `warpcheck` already run on K1K, native `warp install` over K1FS remains)
 - [x] Kernel integration docs (`docs/MIGRATION.md`, `docs/MIGRATION.ru.md`) updated for K1K
 

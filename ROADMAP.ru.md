@@ -24,6 +24,9 @@
 - [x] Терминал и shell на K1K (сервис `sh`, `make test-shell` в K1K)
 - [x] Сеть на K1K (`virtio-net-pci` в `scripts/build-k1k.sh`, `Makefile` и релизах; DHCP + ping проверяются в `make test`)
 - [x] Нативный crash-safe том K1FS на K1K (`make k1fs-disk` → `k1os-k1k-k1fs.img` на втором NVMe, ring-3 сервис `k1fs`, проверка UTF-8/`LIST2`/cross-dir rename/`rmdir` и persistence в `make test`)
+- [x] CMOS RTC (часы реального времени) + энтропия RDRAND/GETRANDOM на K1K (ядро фиксирует RTC при загрузке, сисколлы 30/31, libc `time()`; `chello: rtc/rng: ok` проверяется в `make test` и под KVM, и под TCG)
+- [x] Серверный shell v2 на K1K (dual-volume VFS: `/` FAT16 + `/k1fs` K1FS, `date` и файловые операции)
+- [x] Мультисокетный TCP `LISTEN`/`ACCEPT` + ring-3 HTTP-сервер `k1srv` на :8080 (сквозная проверка в `make test` через `hostfwd=tcp:127.0.0.1:18080-:8080`: хост получает `/status` и `/k1fs` изнутри K1OS)
 - [ ] Библиотека C и libcurl на K1K, затем WARP на самом K1K (см. роадмап K1K; libc, BearSSL, подмножество libcurl и `warpcheck` уже работают, остался нативный `warp install` поверх K1FS)
 - [x] Документация интеграции ядра (`docs/MIGRATION.md`, `docs/MIGRATION.ru.md`) под K1K
 

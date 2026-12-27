@@ -55,6 +55,13 @@ make test        # загрузить ISO headless в QEMU (NVMe FAT16 + K1FS + 
 make qemu        # интерактивный QEMU (KVM, 4 CPU, FAT16 + K1FS + virtio-net, serial в stdio)
 ```
 
+K1K-профиль загружается как headless-сервер: при старте фиксируются CMOS RTC
+и энтропия RDRAND, серверный shell (`sh` v2) видит оба тома (`/` FAT16 и
+`/k1fs` K1FS), а ring-3 HTTP-сервер `k1srv` слушает `:8080`. `make qemu`
+пробрасывает его на хост — попробуйте `http://127.0.0.1:18080/status` и
+`http://127.0.0.1:18080/k1fs` (порт переопределяется через `K1SRV_PORT`).
+`make test` проверяет всё это сквозно, включая HTTP-запрос с хоста вовнутрь K1OS.
+
 Legacy Linux-профиль:
 
 ```bash
