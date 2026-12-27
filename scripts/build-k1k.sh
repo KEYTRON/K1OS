@@ -7,10 +7,11 @@
 # release kernel + services with K1K's own Makefile, and produce:
 #
 #   build/k1k/k1os-k1k.iso        Limine ISO (BIOS + UEFI) with K1OS branding
-#   build/k1k/k1os-k1k-disk.img   FAT16 image with /SVC services (NVMe drive)
+#   build/k1k/k1os-k1k-disk.img   FAT16 image with /SVC services (NVMe 0)
+#   build/k1k/k1os-k1k-k1fs.img   K1FS native crash-safe data volume (NVMe 1)
 #   build/k1k/k1k.elf             the kernel
 #
-# Usage: build-k1k.sh [kernel|iso|disk|test|all]
+# Usage: build-k1k.sh [kernel|iso|disk|k1fs-disk|test|all]
 
 set -euo pipefail
 
@@ -48,7 +49,7 @@ sync_source() {
     local src; src="$(find_source)"
     mkdir -p "${SRC_DIR}"
     log "Syncing K1K sources from ${src}"
-    rsync -a --delete \
+    rsync -a --no-owner --no-group --delete \
         --exclude '/kernel/target' --exclude '/user/target' --exclude '/build' \
         --exclude '/.git' \
         "${src}/" "${SRC_DIR}/"
@@ -142,11 +143,24 @@ build_disk() {
     log "Disk: ${OUT_DIR}/k1os-k1k-disk.img (WARP $(cat "${OUT_DIR}/WARP_VERSION") @ $(cat "${OUT_DIR}/WARP_COMMIT"))"
 }
 
+build_k1fs_disk() {
+    ensure_kernel
+    log "Building K1FS native data disk"
+    k1k_make k1fs-disk
+    cp "${SRC_DIR}/build/k1fs.img" "${OUT_DIR}/k1os-k1k-k1fs.img"
+    log "K1FS disk: ${OUT_DIR}/k1os-k1k-k1fs.img ($(du -sh "${OUT_DIR}/k1os-k1k-k1fs.img" | cut -f1))"
+}
+
 # Boot the K1OS ISO's autotest entry headless; K1K exits QEMU with 33 on success.
+# Uses scratch copies of the FAT16 and K1FS disks so the release media stay
+# clean while the test still verifies real NVMe persistence after QEMU exits.
 run_test() {
     [ -f "${OUT_DIR}/k1os-k1k.iso" ] || build_iso
     [ -f "${OUT_DIR}/k1os-k1k-disk.img" ] || build_disk
-    log "Boot test in QEMU"
+    [ -f "${OUT_DIR}/k1os-k1k-k1fs.img" ] || build_k1fs_disk
+    log "Boot test in QEMU (4 CPUs, NVMe FAT16 + K1FS, virtio-net)"
+    cp "${OUT_DIR}/k1os-k1k-disk.img" "${OUT_DIR}/k1os-k1k-disk-test.img"
+    cp "${OUT_DIR}/k1os-k1k-k1fs.img" "${OUT_DIR}/k1os-k1k-k1fs-test.img"
     sed 's/^timeout: 3/timeout: 0\ndefault_entry: 2/' "${OUT_DIR}/limine.conf" > "${OUT_DIR}/limine-test.conf"
     (cd "${SRC_DIR}" && sh tools/mkiso.sh "${OUT_DIR}/k1k.elf" "${OUT_DIR}/limine-test.conf" "${OUT_DIR}/k1os-k1k-test.iso")
     local kvm=""
@@ -155,22 +169,35 @@ run_test() {
     timeout 120 qemu-system-x86_64 -M q35 ${kvm} -cdrom "${OUT_DIR}/k1os-k1k-test.iso" -boot d \
         -display none -serial "file:${OUT_DIR}/serial.log" -no-reboot \
         -device isa-debug-exit,iobase=0xf4,iosize=0x04 \
-        -drive "file=${OUT_DIR}/k1os-k1k-disk.img,if=none,format=raw,id=nvme0" \
-        -device nvme,drive=nvme0,serial=K1OS-NVME-0001 ${QEMUFLAGS}
+        -drive "file=${OUT_DIR}/k1os-k1k-disk-test.img,if=none,format=raw,id=nvme0" \
+        -device nvme,drive=nvme0,serial=K1OS-NVME-0001 \
+        -drive "file=${OUT_DIR}/k1os-k1k-k1fs-test.img,if=none,format=raw,id=nvme1" \
+        -device nvme,drive=nvme1,serial=K1OS-K1FS-0001 \
+        -netdev user,id=net0 -device virtio-net-pci,netdev=net0,disable-legacy=on ${QEMUFLAGS}
     local status=$?
     set -e
-    tail -n 25 "${OUT_DIR}/serial.log"
+    tail -n 30 "${OUT_DIR}/serial.log"
     [ "$status" -eq 33 ] || die "boot test failed (qemu exit ${status})"
     grep -q "started 'hello' from /SVC/HELLO.ELF" "${OUT_DIR}/serial.log" || die "fs did not start services from /SVC"
-    log "Boot test passed"
+    grep -q "fs\] blk flush: ok" "${OUT_DIR}/serial.log" || die "NVMe FLUSH barrier probe failed"
+    grep -q "net\] dhcp: leased 10.0.2.15" "${OUT_DIR}/serial.log" || die "virtio-net DHCP lease failed"
+    grep -q "net\] ping 10.0.2.2: reply" "${OUT_DIR}/serial.log" || die "virtio-net gateway ping failed"
+    grep -q "k1fs\] mounted K1FS" "${OUT_DIR}/serial.log" || die "k1fs service did not mount K1FS volume"
+    grep -q "k1fscheck: utf8/list2: ok" "${OUT_DIR}/serial.log" || die "k1fscheck UTF-8/LIST2 check failed"
+    grep -q "k1fscheck: cross-dir activate/rmdir: ok" "${OUT_DIR}/serial.log" || die "k1fscheck cross-dir rename/rmdir check failed"
+    grep -q "chello: done" "${OUT_DIR}/serial.log" || die "libc chello check failed"
+    "${SRC_DIR}/build/mkfs-k1fs" verify "${OUT_DIR}/k1os-k1k-k1fs-test.img" || die "K1FS persistence verification failed"
+    rm -f "${OUT_DIR}/k1os-k1k-disk-test.img" "${OUT_DIR}/k1os-k1k-k1fs-test.img"
+    log "Boot test passed (NVMe FAT16 + K1FS persistence + virtio-net + libc)"
 }
 
 mkdir -p "${OUT_DIR}"
 case "${1:-all}" in
-    kernel) build_kernel ;;
-    iso)    build_iso ;;
-    disk)   build_disk ;;
-    test)   run_test ;;
-    all)    build_kernel; build_iso; build_disk; run_test ;;
-    *)      die "unknown step: $1" ;;
+    kernel)    build_kernel ;;
+    iso)       build_iso ;;
+    disk)      build_disk ;;
+    k1fs-disk) build_k1fs_disk ;;
+    test)      run_test ;;
+    all)       build_kernel; build_iso; build_disk; build_k1fs_disk; run_test ;;
+    *)         die "unknown step: $1" ;;
 esac

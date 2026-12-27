@@ -22,9 +22,10 @@
 - [x] Файловый протокол в K1K, чтобы сервисы читали файлы сами
 - [x] Сервисы K1OS приходят в `/SVC` пакетами WARP (платформа `k1k-x86_64`, WARP 0.4.12; диск собирается через `warp --root … --platform k1k-x86_64 install`)
 - [x] Терминал и shell на K1K (сервис `sh`, `make test-shell` в K1K)
-- [ ] Сеть на K1K
-- [ ] Библиотека C и libcurl на K1K, затем WARP на самом K1K (см. роадмап K1K)
-- [ ] Документация интеграции ядра (`docs/MIGRATION`) под K1K
+- [x] Сеть на K1K (`virtio-net-pci` в `scripts/build-k1k.sh`, `Makefile` и релизах; DHCP + ping проверяются в `make test`)
+- [x] Нативный crash-safe том K1FS на K1K (`make k1fs-disk` → `k1os-k1k-k1fs.img` на втором NVMe, ring-3 сервис `k1fs`, проверка UTF-8/`LIST2`/cross-dir rename/`rmdir` и persistence в `make test`)
+- [ ] Библиотека C и libcurl на K1K, затем WARP на самом K1K (см. роадмап K1K; libc, BearSSL, подмножество libcurl и `warpcheck` уже работают, остался нативный `warp install` поверх K1FS)
+- [x] Документация интеграции ядра (`docs/MIGRATION.md`, `docs/MIGRATION.ru.md`) под K1K
 
 ## Другие архитектуры
 Сейчас K1OS собирается только под x86_64.

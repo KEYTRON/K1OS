@@ -47,9 +47,10 @@ pins the exact toolchain), `xorriso`, `mtools`, `qemu-system-x86_64`, `make`,
 ```bash
 make kernel      # build K1K (release) into build/k1k/
 make iso         # Limine ISO with K1OS branding: build/k1k/k1os-k1k.iso
-make disk        # FAT16 service disk (NVMe): build/k1k/k1os-k1k-disk.img
-make test        # boot the ISO headless in QEMU and check the log
-make qemu        # interactive QEMU (KVM, 4 CPUs, serial on stdio)
+make disk        # FAT16 service disk (NVMe 0): build/k1k/k1os-k1k-disk.img
+make k1fs-disk   # native crash-safe K1FS volume (NVMe 1): build/k1k/k1os-k1k-k1fs.img
+make test        # boot the ISO headless in QEMU (NVMe FAT16 + K1FS + virtio-net) and check the log
+make qemu        # interactive QEMU (KVM, 4 CPUs, FAT16 + K1FS + virtio-net, serial on stdio)
 ```
 
 Legacy Linux profile:

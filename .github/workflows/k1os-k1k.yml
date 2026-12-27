@@ -34,10 +34,10 @@ jobs:
         with:
           clean: false
 
-      - name: Build K1K kernel, ISO and disk
-        run: make K1K_SOURCE_DIR=/lab/git/K1K k1k iso disk
+      - name: Build K1K kernel, ISO and disks
+        run: make K1K_SOURCE_DIR=/lab/git/K1K k1k iso disk k1fs-disk
 
-      - name: Boot test (QEMU, 4 CPUs, NVMe disk)
+      - name: Boot test (QEMU, 4 CPUs, NVMe FAT16 + K1FS, virtio-net)
         run: make K1K_SOURCE_DIR=/lab/git/K1K test
 
       - name: Upload boot media
@@ -47,6 +47,7 @@ jobs:
           path: |
             build/k1k/k1os-k1k.iso
             build/k1k/k1os-k1k-disk.img
+            build/k1k/k1os-k1k-k1fs.img
             build/k1k/serial.log
             build/k1k/WARP_VERSION
             build/k1k/WARP_COMMIT
@@ -60,6 +61,7 @@ jobs:
           mkdir -p dist
           cp build/k1k/k1os-k1k.iso "dist/k1os-${tag}-k1k-x86_64.iso"
           cp build/k1k/k1os-k1k-disk.img "dist/k1os-${tag}-k1k-disk-fat16.img"
+          cp build/k1k/k1os-k1k-k1fs.img "dist/k1os-${tag}-k1k-disk-k1fs.img"
           cp build/k1k/k1k.elf "dist/k1os-${tag}-k1k-kernel.elf"
           cp build/k1k/serial.log "dist/k1os-${tag}-boot-test.log"
           cp build/k1k/WARP_VERSION "dist/k1os-${tag}-WARP_VERSION"
@@ -68,12 +70,15 @@ jobs:
           notes="K1OS ${tag} on the K1K kernel (K1K $(cat build/k1k/K1K_VERSION)).
           /SVC was staged by WARP $(cat build/k1k/WARP_VERSION) at $(cat build/k1k/WARP_COMMIT) for k1k-x86_64.
 
-          Boot the ISO (BIOS or UEFI) with the FAT16 image attached as an NVMe drive:
+          Boot the ISO (BIOS or UEFI) with the FAT16 service disk, K1FS data disk and virtio-net attached:
 
           \`\`\`
           qemu-system-x86_64 -M q35 -m 512M -smp 4 -cdrom k1os-${tag}-k1k-x86_64.iso \\
             -drive file=k1os-${tag}-k1k-disk-fat16.img,if=none,format=raw,id=nvme0 \\
-            -device nvme,drive=nvme0,serial=K1OS-NVME-0001 -serial stdio
+            -device nvme,drive=nvme0,serial=K1OS-NVME-0001 \\
+            -drive file=k1os-${tag}-k1k-disk-k1fs.img,if=none,format=raw,id=nvme1 \\
+            -device nvme,drive=nvme1,serial=K1OS-K1FS-0001 \\
+            -netdev user,id=net0 -device virtio-net-pci,netdev=net0,disable-legacy=on -serial stdio
           \`\`\`
 
           Container image: \`ghcr.io/keytron/k1os:latest\` (Linux-based user space, see README)."

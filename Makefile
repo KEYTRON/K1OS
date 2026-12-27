@@ -1,4 +1,4 @@
-.PHONY: all clean help kernel kernel-linux kernel-k1k k1k rootfs iso iso-linux iso-k1k disk test image packages busybox runit fish curl git dropbear modules warp wayland wlroots k1de rust go qemu qemu-linux qemu-k1k
+.PHONY: all clean help kernel kernel-linux kernel-k1k k1k rootfs iso iso-linux iso-k1k disk k1fs-disk test image packages busybox runit fish curl git dropbear modules warp wayland wlroots k1de rust go qemu qemu-linux qemu-k1k
 
 export CFLAGS := -O2 -pipe -march=x86-64 -mtune=generic
 export CXXFLAGS := $(CFLAGS)
@@ -17,6 +17,8 @@ BUILD_DIR   := $(CURDIR)/build
 SCRIPTS_DIR := $(CURDIR)/scripts
 K1K_OUT     := $(BUILD_DIR)/k1k
 K1K_QEMU_DISK = -drive file=$(K1K_OUT)/k1os-k1k-disk.img,if=none,format=raw,id=nvme0 -device nvme,drive=nvme0,serial=K1OS-NVME-0001
+K1K_QEMU_K1FS = -drive file=$(K1K_OUT)/k1os-k1k-k1fs.img,if=none,format=raw,id=nvme1 -device nvme,drive=nvme1,serial=K1OS-K1FS-0001
+K1K_QEMU_NET  = -netdev user,id=net0 -device virtio-net-pci,netdev=net0,disable-legacy=on
 
 # Default target
 all: help
@@ -36,6 +38,7 @@ help:
 	@echo "  make kernel     - Build the kernel (K1K from ../K1K or K1K_SOURCE_DIR)"
 	@echo "  make iso        - Build bootable ISO image"
 	@echo "  make disk       - Build the FAT16 service disk for the K1K profile"
+	@echo "  make k1fs-disk  - Build the native K1FS data disk for the K1K profile"
 	@echo "  make test       - Boot the K1K ISO headless in QEMU and check the log"
 	@echo "  make rootfs     - Build Linux rootfs (BusyBox + runit + fish)"
 	@echo "  make all-build  - Full build: kernel + rootfs + iso"
@@ -91,14 +94,18 @@ iso-k1k:
 disk:
 	@bash $(SCRIPTS_DIR)/build-k1k.sh disk
 
+k1fs-disk:
+	@bash $(SCRIPTS_DIR)/build-k1k.sh k1fs-disk
+
 test:
 	@bash $(SCRIPTS_DIR)/build-k1k.sh test
 
 qemu-k1k:
 	@test -f $(K1K_OUT)/k1os-k1k.iso || $(MAKE) iso-k1k
 	@test -f $(K1K_OUT)/k1os-k1k-disk.img || $(MAKE) disk
+	@test -f $(K1K_OUT)/k1os-k1k-k1fs.img || $(MAKE) k1fs-disk
 	qemu-system-x86_64 -M q35 -m 512M -smp 4 -enable-kvm -cpu host \
-		-cdrom $(K1K_OUT)/k1os-k1k.iso -boot d -serial stdio $(K1K_QEMU_DISK)
+		-cdrom $(K1K_OUT)/k1os-k1k.iso -boot d -serial stdio $(K1K_QEMU_DISK) $(K1K_QEMU_K1FS) $(K1K_QEMU_NET)
 
 # Linux kernel build (legacy profile)
 kernel-linux:

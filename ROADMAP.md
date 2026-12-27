@@ -22,9 +22,10 @@ Stages go in order: `[x]` is done, `[ ]` is planned. The current stage is the fi
 - [x] File protocol in K1K so services read files themselves
 - [x] K1OS services delivered to `/SVC` as WARP packages (platform `k1k-x86_64`, WARP 0.4.12; the disk is staged by `warp --root … --platform k1k-x86_64 install`)
 - [x] A terminal and shell on K1K (the `sh` service, `make test-shell` in K1K)
-- [ ] Networking on K1K
-- [ ] A C library and libcurl on K1K, then WARP running on K1K itself (see the K1K roadmap)
-- [ ] Kernel integration docs (`docs/MIGRATION`) updated for K1K
+- [x] Networking on K1K (`virtio-net-pci` wired in `scripts/build-k1k.sh`, `Makefile`, and releases; DHCP + gateway ping verified in `make test`)
+- [x] Native crash-safe K1FS volume on K1K (`make k1fs-disk` → `k1os-k1k-k1fs.img` on NVMe 1, ring-3 `k1fs` service, UTF-8/`LIST2`/cross-dir rename/`rmdir` + persistence verified in `make test`)
+- [ ] A C library and libcurl on K1K, then WARP running on K1K itself (see the K1K roadmap; libc, BearSSL, curl subset and `warpcheck` already run on K1K, native `warp install` over K1FS remains)
+- [x] Kernel integration docs (`docs/MIGRATION.md`, `docs/MIGRATION.ru.md`) updated for K1K
 
 ## Other architectures
 K1OS builds only for x86_64 today.

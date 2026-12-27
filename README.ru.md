@@ -49,9 +49,10 @@ K1K — соседний checkout `../K1K` или `K1K_SOURCE_DIR`.
 ```bash
 make kernel      # собрать K1K (release) в build/k1k/
 make iso         # Limine ISO с брендингом K1OS: build/k1k/k1os-k1k.iso
-make disk        # FAT16-диск сервисов (NVMe): build/k1k/k1os-k1k-disk.img
-make test        # загрузить ISO headless в QEMU и проверить лог
-make qemu        # интерактивный QEMU (KVM, 4 CPU, serial в stdio)
+make disk        # FAT16-диск сервисов (NVMe 0): build/k1k/k1os-k1k-disk.img
+make k1fs-disk   # нативный crash-safe том K1FS (NVMe 1): build/k1k/k1os-k1k-k1fs.img
+make test        # загрузить ISO headless в QEMU (NVMe FAT16 + K1FS + virtio-net) и проверить лог
+make qemu        # интерактивный QEMU (KVM, 4 CPU, FAT16 + K1FS + virtio-net, serial в stdio)
 ```
 
 Legacy Linux-профиль:
