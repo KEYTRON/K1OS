@@ -195,6 +195,10 @@ run_test() {
     grep -q "k1fs\] mounted K1FS" "${OUT_DIR}/serial.log" || die "k1fs service did not mount K1FS volume"
     grep -q "k1fscheck: utf8/list2: ok" "${OUT_DIR}/serial.log" || die "k1fscheck UTF-8/LIST2 check failed"
     grep -q "k1fscheck: cross-dir activate/rmdir: ok" "${OUT_DIR}/serial.log" || die "k1fscheck cross-dir rename/rmdir check failed"
+    grep -q "k1fscheck: warp store activate/rollback: ok" "${OUT_DIR}/serial.log" || die "k1fscheck WARP store activate/rollback check failed"
+    grep -q "warp-init: signed /SVC/SVC.IDX: ok" "${OUT_DIR}/serial.log" || die "warp-init Ed25519 index signature check failed"
+    grep -q "warp-init: tampered index: refused" "${OUT_DIR}/serial.log" || die "warp-init tampered index self-check failed"
+    grep -qE "warp-init: verified [0-9]+/[0-9]+ services \(0 mismatches\)" "${OUT_DIR}/serial.log" || die "warp-init /SVC hash verification failed"
     grep -q "chello: done" "${OUT_DIR}/serial.log" || die "libc chello check failed"
     grep -q "rtc\] " "${OUT_DIR}/serial.log" || die "CMOS RTC was not latched at boot"
     grep -q "chello: rtc/rng: ok" "${OUT_DIR}/serial.log" || die "libc time() + kernel entropy check failed"
@@ -202,7 +206,7 @@ run_test() {
     [ -f "${OUT_DIR}/k1srv-probe.ok" ] || die "host probe could not fetch /status and /k1fs from k1srv inside K1OS"
     "${SRC_DIR}/build/mkfs-k1fs" verify "${OUT_DIR}/k1os-k1k-k1fs-test.img" || die "K1FS persistence verification failed"
     rm -f "${OUT_DIR}/k1os-k1k-disk-test.img" "${OUT_DIR}/k1os-k1k-k1fs-test.img" "${OUT_DIR}/k1srv-probe.ok"
-    log "Boot test passed (NVMe FAT16 + K1FS persistence + virtio-net + libc + CMOS RTC/RDRAND + k1srv HTTP :8080)"
+    log "Boot test passed (NVMe FAT16 + K1FS WARP store + warp-init + virtio-net + libc + CMOS RTC/RDRAND + k1srv HTTP :8080)"
 }
 
 mkdir -p "${OUT_DIR}"

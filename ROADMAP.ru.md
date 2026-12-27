@@ -27,7 +27,9 @@
 - [x] CMOS RTC (часы реального времени) + энтропия RDRAND/GETRANDOM на K1K (ядро фиксирует RTC при загрузке, сисколлы 30/31, libc `time()`; `chello: rtc/rng: ok` проверяется в `make test` и под KVM, и под TCG)
 - [x] Серверный shell v2 на K1K (dual-volume VFS: `/` FAT16 + `/k1fs` K1FS, `date` и файловые операции)
 - [x] Мультисокетный TCP `LISTEN`/`ACCEPT` + ring-3 HTTP-сервер `k1srv` на :8080 (сквозная проверка в `make test` через `hostfwd=tcp:127.0.0.1:18080-:8080`: хост получает `/status` и `/k1fs` изнутри K1OS)
-- [ ] Библиотека C и libcurl на K1K, затем WARP на самом K1K (см. роадмап K1K; libc, BearSSL, подмножество libcurl и `warpcheck` уже работают, остался нативный `warp install` поверх K1FS)
+- [x] Нативный WARP store и атомарная активация/откат пакетов на K1FS (`/warp/{store,staging,active,prev}` на `nvme1`, двухтомный `/k1fs` VFS в `libc`, проверяется в `make test` + `mkfs-k1fs verify`)
+- [x] Офлайн-проверка целостности `/SVC` при загрузке (`warp-init` шаг 1: подписанный Ed25519 `SVC.IDX` + BearSSL SHA-256 всех `/SVC/*.ELF`, проверяется в `make test`)
+- [ ] Библиотека C и libcurl на K1K, затем WARP на самом K1K (см. роадмап K1K; libc, BearSSL, подмножество libcurl, `warpcheck`, `warp-init` шаг 1 и K1FS WARP store уже работают, остался нативный `warp install`)
 - [x] Документация интеграции ядра (`docs/MIGRATION.md`, `docs/MIGRATION.ru.md`) под K1K
 
 ## Другие архитектуры
