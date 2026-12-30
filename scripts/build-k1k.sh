@@ -211,13 +211,14 @@ run_test() {
     grep -q "chello: mmap/large-malloc: ok" "${OUT_DIR}/serial.log" || die "libc page-backed mmap/large-malloc check failed"
     grep -q "chello: getpid: ok" "${OUT_DIR}/serial.log" || die "libc getpid check failed"
     grep -q "chello: proc-api: ok" "${OUT_DIR}/serial.log" || die "libc posix_spawn/waitpid/kill check failed"
+    grep -q "chello: posix-dir-cwd: ok" "${OUT_DIR}/serial.log" || die "libc POSIX dirent/cwd/sleep check failed"
     grep -qE "sched\] ring-3 preemption \(ret_from_user\): ok \([1-9][0-9]* preempts\)" "${OUT_DIR}/serial.log" || die "ring-3 arbitrary preemption (ret_from_user) check failed"
     grep -q "k1srv\] k1srv: listening on tcp :8080" "${OUT_DIR}/serial.log" || die "k1srv did not listen on tcp :8080"
     grep -q "k1srv\] k1srv: listening on udp :8081" "${OUT_DIR}/serial.log" || die "k1srv did not listen on udp :8081"
     [ -f "${OUT_DIR}/k1srv-probe.ok" ] || die "host probe could not fetch HTTP /status,/k1fs and UDP PING from k1srv inside K1OS"
     "${SRC_DIR}/build/mkfs-k1fs" verify "${OUT_DIR}/k1os-k1k-k1fs-test.img" || die "K1FS persistence verification failed"
     rm -f "${OUT_DIR}/k1os-k1k-disk-test.img" "${OUT_DIR}/k1os-k1k-k1fs-test.img" "${OUT_DIR}/k1srv-probe.ok"
-    log "Boot test passed (NVMe FAT16 + K1FS WARP store + K1FS-CRYPT opt-in + warp-init step 1/2 + sh v6 pipes/grep/env/hexdump + arch/ layer + ret_from_user + net v3 MSI-X/UDP/RTT + POSIX libc sockets/mmap/getpid/proc-api + CMOS RTC/RDRAND + k1srv :8080/:8081)"
+    log "Boot test passed (NVMe FAT16 + K1FS WARP store + K1FS-CRYPT opt-in + warp-init step 1/2 + sh v7 tail/sort/uniq/tee/df/ifconfig/ss + arch/ layer + ret_from_user + net v3 MSI-X/UDP/INFO/SOCKS + POSIX libc v3 dirent/cwd/poll/sockets/mmap/proc-api + CMOS RTC/RDRAND + k1srv :8080/metrics/:8081)"
 }
 
 mkdir -p "${OUT_DIR}"
