@@ -1,7 +1,7 @@
 {
   "timestamp": "2026-12-30",
-  "index_version": 4,
-  "expires": 1801185918,
+  "index_version": 5,
+  "expires": 1806375763,
   "signature": "",
   "peer_list_url": "https://keytron-prime.org/warp/peers",
   "packages": {
@@ -142,7 +142,7 @@
       }
     },
     "warp": {
-      "version": "0.4.15",
+      "version": "0.4.16",
       "description": "WARP package manager for K1OS",
       "license": "MIT",
       "release_notes": "warp license <package>[@version]: the license from the signed index before installation and the full text from share/doc/<name>/LICENSE after it; warp info shows the License line. A fresh checkout now builds on every platform (the vendored object files are no longer tracked).",
@@ -150,90 +150,97 @@
         "ru": "Менеджер пакетов WARP для K1OS",
         "de": "Paketmanager WARP für K1OS"
       },
-      "sha256": "eb5c367b9a37de4a23e4f8c66711038c0ac38c40edcf735c019a45114ad2c506",
-      "size": 116583,
-      "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.15-x86_64.warp",
+      "sha256": "762b1aff77365f74a4f9d85fbfd42f1d67e76af1a1ba73f422f567aa8794f2da",
+      "size": 125799,
+      "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.16-x86_64.warp",
       "builds": {
         "android-aarch64": {
-          "version": "0.4.15",
-          "sha256": "77b294b073a9c1c72de8ac12715e263e539ba8c34900a05b9e266025890b41ba",
-          "size": 110471,
-          "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.15-android_aarch64.warp"
+          "version": "0.4.16",
+          "sha256": "ac85b17490316311f14e758d725d3b6f729b769a457e53388f63b18c521d4452",
+          "size": 119533,
+          "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.16-android_aarch64.warp"
         },
         "linux-aarch64": {
-          "version": "0.4.15",
-          "sha256": "cc12a1d4e84e4f66ee9045ff6ec03d14f381eaed6fdac6849ba1e7e8ff8cb52a",
-          "size": 116237,
-          "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.15-aarch64.warp"
+          "version": "0.4.16",
+          "sha256": "8e334376c5ba9a2d699abb03b267314f8a51fec6b489a9d43648fa67ef8225bf",
+          "size": 124671,
+          "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.16-aarch64.warp"
         },
         "linux-x86_64": {
-          "version": "0.4.15",
-          "sha256": "eb5c367b9a37de4a23e4f8c66711038c0ac38c40edcf735c019a45114ad2c506",
-          "size": 116583,
-          "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.15-x86_64.warp"
+          "version": "0.4.16",
+          "sha256": "762b1aff77365f74a4f9d85fbfd42f1d67e76af1a1ba73f422f567aa8794f2da",
+          "size": 125799,
+          "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.16-x86_64.warp"
         },
         "linux-x86_64-static": {
-          "version": "0.4.15",
-          "sha256": "c242df6b342341e6816b0e7ace82bfcaa9c68daae21c65c607037ccd58c0ca4e",
-          "size": 2890564,
-          "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.15-x86_64_static.warp",
+          "version": "0.4.16",
+          "sha256": "9cd5aac166e74a3fc46109ad0aca25079d2c75490f6feadb1c5ca452025a074b",
+          "size": 2900282,
+          "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.16-x86_64_static.warp",
           "deltas": [
             {
               "from_version": "0.4.5",
               "from_sha256": "be2125bcc2a38e19d96407a5bcd9646383fbfbf0082beef31190ad6a6613f4d1",
-              "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.5-to-0.4.15-x86_64_static.warpdelta",
-              "sha256": "aae2d32972b67c34936a669f3a0cb8e8a1acf1b73cc59412b875ff9f4d10372d",
-              "size": 2570265
+              "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.5-to-0.4.16-x86_64_static.warpdelta",
+              "sha256": "a5c1acfbfafd25c574d106a19e668caa51c664534e0e2b8f11461f95b2848e49",
+              "size": 2579983
             },
             {
               "from_version": "0.4.6",
               "from_sha256": "0de61e7948b4407c44362a10208a5e21c283a52830ce23aeac1b227ff7dbb6d7",
-              "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.6-to-0.4.15-x86_64_static.warpdelta",
-              "sha256": "b5e9b0e90ca96c6daaf6364574692ef2c74d3f4a3735c80101d974fb9a1b2f4b",
-              "size": 2570265
+              "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.6-to-0.4.16-x86_64_static.warpdelta",
+              "sha256": "88f67dbe7322498b9d152f8594d990002b4d4d0b8683407786c43d676a15eabc",
+              "size": 2579983
             },
             {
               "from_version": "0.4.7",
               "from_sha256": "df22ef0b27c23339c8ded901627a78a2cc00000fde6ca842952dffb3d28251df",
-              "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.7-to-0.4.15-x86_64_static.warpdelta",
-              "sha256": "2baf878c5f58ef263597c57ccd108f69610c167802f2ff4c25766731893c426e",
-              "size": 2570265
+              "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.7-to-0.4.16-x86_64_static.warpdelta",
+              "sha256": "519d7ebe337b8d137a2bc3a6591f249bae8e7f14948cb2bd642873a3bdffdcd3",
+              "size": 2579983
             },
             {
               "from_version": "0.4.8",
               "from_sha256": "25a562fde2148bb7df34c4efbec66f1f64bd1ee06c87739b76d154af83a428e0",
-              "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.8-to-0.4.15-x86_64_static.warpdelta",
-              "sha256": "1522e5ad06930a6c745f2a8a9d36f781ff950dd0728d1bb1284c47dbddf94928",
-              "size": 2570265
+              "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.8-to-0.4.16-x86_64_static.warpdelta",
+              "sha256": "48d1bf1534ba3cc33826f5b2e0c887d18549597b3c5c9f47df56a0336e81717c",
+              "size": 2579983
             },
             {
               "from_version": "0.4.9",
               "from_sha256": "aa9124cb6ec41c5c31edb18f126e9dc518abf3a7fd48d10bd6d0f073a883678c",
-              "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.9-to-0.4.15-x86_64_static.warpdelta",
-              "sha256": "2505d0bb8693e18e8ce2a3318836a24ade444e96c9bbb6a30ec891b560183396",
-              "size": 2570265
+              "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.9-to-0.4.16-x86_64_static.warpdelta",
+              "sha256": "190444b14aae632a6b2fde106815f778edcfa0a4346771f586549e2b046a8cd1",
+              "size": 2579983
             },
             {
               "from_version": "0.4.12",
               "from_sha256": "05bc510709d3aed9ab05ac023de1249a0694da02cfab9abb8fed68f0dc8210f0",
-              "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.12-to-0.4.15-x86_64_static.warpdelta",
-              "sha256": "08d897e288c212bdcf23bc173c21a592cf8f82bc8c7a44dbc677630d0e28ec89",
-              "size": 2570265
+              "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.12-to-0.4.16-x86_64_static.warpdelta",
+              "sha256": "03abdd5ae81af88c1402bdb07a554f9d78c319ddeb3281e853df3f1003489a29",
+              "size": 2579983
             },
             {
               "from_version": "0.4.14",
               "from_sha256": "38bd278732572e3217a7954cdcec42a27c67162a43bd4f1c184811f8848b27aa",
-              "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.14-to-0.4.15-x86_64_static.warpdelta",
-              "sha256": "5ebf3027fa986838b709a77473c848e6b7d2c1bca954805be05ae525d0acb1a6",
-              "size": 2454822
+              "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.14-to-0.4.16-x86_64_static.warpdelta",
+              "sha256": "fd2da562d591be0d6725adc51ebf9383348f7ba92bc2bb21308f54f260cc3ee2",
+              "size": 2517705
+            },
+            {
+              "from_version": "0.4.15",
+              "from_sha256": "c242df6b342341e6816b0e7ace82bfcaa9c68daae21c65c607037ccd58c0ca4e",
+              "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.15-to-0.4.16-x86_64_static.warpdelta",
+              "sha256": "e4b923235f4cbc6aef56e0636e29538131a568043d1292202199dcc41b7bfe91",
+              "size": 2517705
             }
           ]
         },
         "macos-aarch64": {
-          "version": "0.4.15",
-          "sha256": "650f1f7a163336bb73c576d7aa2ae512eff2780b2a7f35b683278407a9394970",
-          "size": 106958,
-          "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.15-macos_aarch64.warp"
+          "version": "0.4.16",
+          "sha256": "381b20e293da47a61dbc63cab0ab7929a62dcef253d07e9101094fc4bfec5215",
+          "size": 116419,
+          "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.16-macos_aarch64.warp"
         }
       }
     },
@@ -536,6 +543,47 @@
           "sha256": "8c66714ab8a679e0ef53ca2e03817e2c62747700c56969ffdafdc3895dfc4e8c",
           "size": 105676,
           "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.14-macos_aarch64.warp"
+        }
+      }
+    },
+    "warp@0.4.15": {
+      "version": "0.4.15",
+      "description": "WARP package manager for K1OS",
+      "license": "MIT",
+      "release_notes": "warp license <package>[@version]: the license from the signed index before installation and the full text from share/doc/<name>/LICENSE after it; warp info shows the License line. A fresh checkout now builds on every platform (the vendored object files are no longer tracked).",
+      "sha256": "eb5c367b9a37de4a23e4f8c66711038c0ac38c40edcf735c019a45114ad2c506",
+      "size": 116583,
+      "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.15-x86_64.warp",
+      "builds": {
+        "android-aarch64": {
+          "version": "0.4.15",
+          "sha256": "77b294b073a9c1c72de8ac12715e263e539ba8c34900a05b9e266025890b41ba",
+          "size": 110471,
+          "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.15-android_aarch64.warp"
+        },
+        "linux-aarch64": {
+          "version": "0.4.15",
+          "sha256": "cc12a1d4e84e4f66ee9045ff6ec03d14f381eaed6fdac6849ba1e7e8ff8cb52a",
+          "size": 116237,
+          "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.15-aarch64.warp"
+        },
+        "linux-x86_64": {
+          "version": "0.4.15",
+          "sha256": "eb5c367b9a37de4a23e4f8c66711038c0ac38c40edcf735c019a45114ad2c506",
+          "size": 116583,
+          "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.15-x86_64.warp"
+        },
+        "linux-x86_64-static": {
+          "version": "0.4.15",
+          "sha256": "c242df6b342341e6816b0e7ace82bfcaa9c68daae21c65c607037ccd58c0ca4e",
+          "size": 2890564,
+          "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.15-x86_64_static.warp"
+        },
+        "macos-aarch64": {
+          "version": "0.4.15",
+          "sha256": "650f1f7a163336bb73c576d7aa2ae512eff2780b2a7f35b683278407a9394970",
+          "size": 106958,
+          "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.15-macos_aarch64.warp"
         }
       }
     }
