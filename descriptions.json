@@ -1,34 +1,45 @@
 {
   "btop": {
     "ru": "btop: монитор ресурсов: процессор, память, диски, сеть и процессы (официальная статическая сборка)",
-    "de": "btop: Ressourcenmonitor für CPU, Speicher, Festplatten, Netzwerk und Prozesse (offizieller statischer Build)"
+    "de": "btop: Ressourcenmonitor für CPU, Speicher, Festplatten, Netzwerk und Prozesse (offizieller statischer Build)",
+    "license": "Apache-2.0"
   },
   "go": {
     "ru": "Компилятор и набор инструментов Go",
-    "de": "Go-Compiler und Toolchain"
+    "de": "Go-Compiler und Toolchain",
+    "license": "BSD-3-Clause"
   },
   "jq": {
     "ru": "jq: обработчик JSON в командной строке (официальная статическая сборка)",
-    "de": "jq: JSON-Prozessor für die Kommandozeile (offizieller statischer Build)"
+    "de": "jq: JSON-Prozessor für die Kommandozeile (offizieller statischer Build)",
+    "license": "MIT"
   },
   "node": {
     "ru": "Среда выполнения JavaScript Node.js",
-    "de": "JavaScript-Laufzeitumgebung Node.js"
+    "de": "JavaScript-Laufzeitumgebung Node.js",
+    "license": "MIT"
   },
   "ripgrep": {
     "ru": "ripgrep (rg): очень быстрый рекурсивный поиск по каталогам по регулярному выражению (официальная статическая сборка)",
-    "de": "ripgrep (rg): sehr schnelle rekursive Verzeichnissuche mit regulären Ausdrücken (offizieller statischer Build)"
+    "de": "ripgrep (rg): sehr schnelle rekursive Verzeichnissuche mit regulären Ausdrücken (offizieller statischer Build)",
+    "license": "MIT OR Unlicense"
   },
   "rust": {
     "ru": "Компилятор Rust и менеджер пакетов Cargo",
-    "de": "Rust-Compiler und Paketmanager Cargo"
+    "de": "Rust-Compiler und Paketmanager Cargo",
+    "license": "MIT OR Apache-2.0"
   },
   "tailscale": {
     "ru": "Tailscale: VPN без настройки",
-    "de": "Tailscale: VPN ohne Konfiguration"
+    "de": "Tailscale: VPN ohne Konfiguration",
+    "license": "BSD-3-Clause"
   },
   "warp": {
     "ru": "Менеджер пакетов WARP для K1OS",
-    "de": "Paketmanager WARP für K1OS"
+    "de": "Paketmanager WARP für K1OS",
+    "license": "MIT",
+    "release_notes": {
+      "0.4.15": "warp license <package>[@version]: the license from the signed index before installation and the full text from share/doc/<name>/LICENSE after it; warp info shows the License line. A fresh checkout now builds on every platform (the vendored object files are no longer tracked)."
+    }
   }
 }

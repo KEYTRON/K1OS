@@ -1,13 +1,14 @@
 {
   "timestamp": "2026-12-30",
-  "index_version": 3,
-  "expires": 1801185027,
+  "index_version": 4,
+  "expires": 1801185918,
   "signature": "",
   "peer_list_url": "https://keytron-prime.org/warp/peers",
   "packages": {
     "btop": {
       "version": "1.4.7",
       "description": "btop: resource monitor for CPU, memory, disks, network and processes (upstream static build)",
+      "license": "Apache-2.0",
       "descriptions": {
         "ru": "btop: монитор ресурсов: процессор, память, диски, сеть и процессы (официальная статическая сборка)",
         "de": "btop: Ressourcenmonitor für CPU, Speicher, Festplatten, Netzwerk und Prozesse (offizieller statischer Build)"
@@ -27,6 +28,7 @@
     "go": {
       "version": "1.22.3",
       "description": "Go compiler and toolchain",
+      "license": "BSD-3-Clause",
       "descriptions": {
         "ru": "Компилятор и набор инструментов Go",
         "de": "Go-Compiler und Toolchain"
@@ -46,6 +48,7 @@
     "jq": {
       "version": "1.8.2",
       "description": "jq: command-line JSON processor (upstream static build)",
+      "license": "MIT",
       "descriptions": {
         "ru": "jq: обработчик JSON в командной строке (официальная статическая сборка)",
         "de": "jq: JSON-Prozessor für die Kommandozeile (offizieller statischer Build)"
@@ -71,6 +74,7 @@
     "node": {
       "version": "20.14.0",
       "description": "Node.js JavaScript runtime",
+      "license": "MIT",
       "descriptions": {
         "ru": "Среда выполнения JavaScript Node.js",
         "de": "JavaScript-Laufzeitumgebung Node.js"
@@ -82,6 +86,7 @@
     "ripgrep": {
       "version": "15.2.0",
       "description": "ripgrep (rg): recursively search directories for a regex pattern, very fast (upstream static build)",
+      "license": "MIT OR Unlicense",
       "descriptions": {
         "ru": "ripgrep (rg): очень быстрый рекурсивный поиск по каталогам по регулярному выражению (официальная статическая сборка)",
         "de": "ripgrep (rg): sehr schnelle rekursive Verzeichnissuche mit regulären Ausdrücken (offizieller statischer Build)"
@@ -107,6 +112,7 @@
     "rust": {
       "version": "1.80.0",
       "description": "Rust compiler and Cargo package manager",
+      "license": "MIT OR Apache-2.0",
       "descriptions": {
         "ru": "Компилятор Rust и менеджер пакетов Cargo",
         "de": "Rust-Compiler und Paketmanager Cargo"
@@ -118,6 +124,7 @@
     "tailscale": {
       "version": "1.68.1",
       "description": "Tailscale zero config VPN",
+      "license": "BSD-3-Clause",
       "descriptions": {
         "ru": "Tailscale: VPN без настройки",
         "de": "Tailscale: VPN ohne Konfiguration"
@@ -137,6 +144,8 @@
     "warp": {
       "version": "0.4.15",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
+      "release_notes": "warp license <package>[@version]: the license from the signed index before installation and the full text from share/doc/<name>/LICENSE after it; warp info shows the License line. A fresh checkout now builds on every platform (the vendored object files are no longer tracked).",
       "descriptions": {
         "ru": "Менеджер пакетов WARP для K1OS",
         "de": "Paketmanager WARP für K1OS"
@@ -231,6 +240,7 @@
     "warp@0.3.0": {
       "version": "0.3.0",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
       "sha256": "1d922556b83f23470066858b2ac0301a2fcd709dbfec65fffda6f75bb0d96cbb",
       "size": 29019,
       "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.3.0-x86_64.warp"
@@ -238,6 +248,7 @@
     "warp@0.3.2": {
       "version": "0.3.2",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
       "sha256": "0cc80e94004e429d10e89b9b0eb3b809cb5afc062d422412a86e48f26564334b",
       "size": 29025,
       "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.3.2-x86_64.warp"
@@ -245,6 +256,7 @@
     "warp@0.3.3": {
       "version": "0.3.3",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
       "sha256": "d6985b6dd1f6f97793eab70300861cceeab2e067a3a5ad788149d18a3641acc4",
       "size": 30947,
       "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.3.3-x86_64.warp"
@@ -252,6 +264,7 @@
     "warp@0.4.0": {
       "version": "0.4.0",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
       "sha256": "ab379e6cc92f270f67c4e83a4e74f45446bcd031d445ab3677c5dad97e2d2231",
       "size": 40978,
       "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.0-x86_64.warp"
@@ -259,6 +272,7 @@
     "warp@0.4.1": {
       "version": "0.4.1",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
       "sha256": "c95965d13f555e841f919843de7a88451934081de2c8b553a1976402dcdcc5c3",
       "size": 41058,
       "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.1-x86_64.warp"
@@ -266,6 +280,7 @@
     "warp@0.4.2": {
       "version": "0.4.2",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
       "sha256": "b4ee8ab6e35a3425d92a84617354794894d56c3ace0b41a880ed62b01586d74f",
       "size": 56333,
       "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.2-x86_64.warp"
@@ -273,6 +288,7 @@
     "warp@0.4.3": {
       "version": "0.4.3",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
       "sha256": "c72909873ad52bacd93cf5a0322e9a7275c70fb1632e81e84779255cafd0333f",
       "size": 56290,
       "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.3-x86_64.warp"
@@ -280,6 +296,7 @@
     "warp@0.4.4": {
       "version": "0.4.4",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
       "sha256": "e07dad9d736df6601e1d05dff826bed2525a357cb1f415796b7ff49a4c16c2e1",
       "size": 58912,
       "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.4-x86_64.warp"
@@ -287,6 +304,7 @@
     "warp@0.4.5": {
       "version": "0.4.5",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
       "sha256": "be2125bcc2a38e19d96407a5bcd9646383fbfbf0082beef31190ad6a6613f4d1",
       "size": 2895784,
       "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.5-x86_64.warp",
@@ -308,6 +326,7 @@
     "warp@0.4.6": {
       "version": "0.4.6",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
       "sha256": "4324467d2ddf5df0e87c716bf312f5c3cb6634f7ce71dbcbe1f91ddbe8c59442",
       "size": 94364,
       "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.6-x86_64.warp",
@@ -347,6 +366,7 @@
     "warp@0.4.7": {
       "version": "0.4.7",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
       "sha256": "a3d09a35b3ec1416cc6f81819850ad655e2ca364816ca8c09e833ca2848601f4",
       "size": 95374,
       "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.7-x86_64.warp",
@@ -386,6 +406,7 @@
     "warp@0.4.8": {
       "version": "0.4.8",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
       "sha256": "c0d08370ab5a125407f79fe308a7db618fc025ae1d096a39275aa09c26435e18",
       "size": 95316,
       "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.8-x86_64.warp",
@@ -419,6 +440,7 @@
     "warp@0.4.9": {
       "version": "0.4.9",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
       "sha256": "b8dbf6a114f37ec3ea6ca33a25b18c8ab40cbb4940a2e1dc4211a44844918b9e",
       "size": 95542,
       "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.9-x86_64.warp",
@@ -458,6 +480,7 @@
     "warp@0.4.12": {
       "version": "0.4.12",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
       "sha256": "1bf6358ecf26724c1a237f3c28beb494a3f7fd65cc6a6d7b01f3ef5edbc064cf",
       "size": 101959,
       "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.12-x86_64.warp",
@@ -479,6 +502,7 @@
     "warp@0.4.14": {
       "version": "0.4.14",
       "description": "WARP package manager for K1OS",
+      "license": "MIT",
       "sha256": "bc8c34e20be1d1ce982e4cd6c78881e015b68ad74d82b0c9b02e778a9e98024d",
       "size": 115130,
       "url": "https://github.com/KEYTRON/K1OS/raw/packages/warp-0.4.14-x86_64.warp",
