@@ -42,7 +42,8 @@
       "0.4.15": "warp license <package>[@version]: the license from the signed index before installation and the full text from share/doc/<name>/LICENSE after it; warp info shows the License line. A fresh checkout now builds on every platform (the vendored object files are no longer tracked).",
       "0.4.16": "Split keys (offline root, index, online): warp repo init --split-keys signs keys.json with the root key and index.json with the index key; client verifies root -> keys.json -> index.json chain with monotonic keys_version rollback protection; warp repo rotate-index-key rotates the index key.",
       "0.4.17": "zstd compression for .warp archives (warp pack --zstd + automatic gzip/zstd magic-byte detection) and declarative system.yaml (warp export [path], warp apply [path] [--dry-run] [--prune]).",
-      "0.4.18": "Node mode slices 1 & 2: signed node certificates with expiry, namespace --scope delegation and signed revocation list (warp node keygen/sign-cert/verify-cert/revoke), multi-peer client failover with SHA-256 verification and repository fallback (WARP_PEERS), and GET /health, GET /cert (--cert) endpoints in warp seed."
+      "0.4.18": "Node mode slices 1 & 2: signed node certificates with expiry, namespace --scope delegation and signed revocation list (warp node keygen/sign-cert/verify-cert/revoke), multi-peer client failover with SHA-256 verification and repository fallback (WARP_PEERS), and GET /health, GET /cert (--cert) endpoints in warp seed.",
+      "0.4.19": "Node mode 100% (slices 3 & 4) + OSV.dev audit: mutual join/approve handshake, scoped idempotent warp node sync (refuses revoked/expired certs), auto-renewal warp node renew, peer health/cert probing (warp probe [--json]), and offline/online OSV.dev vulnerability auditor (tools/check-osv.py)."
     }
   }
 }
